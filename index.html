@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LogiQuest — Simulador Universitario de Logística</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="app">
+    <!-- Top HUD -->
+    <header class="top-hud">
+      <div class="hud-left">
+        <div class="brand" onclick="app.navigate('path')">
+          <span class="brand-icon">📦</span>
+          <div class="brand-text">
+            <span class="brand-name">LogiQuest</span>
+            <span class="brand-sub">Simulador Universitario</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="hud-stats">
+        <div class="stat-pill streak" title="Racha de días/niveles">
+          <span class="stat-icon">🔥</span>
+          <span id="hud-streak">0</span>
+        </div>
+        <div class="stat-pill coins" title="LogiCoins ganados por buenas decisiones">
+          <span class="stat-icon">🪙</span>
+          <span id="hud-coins">100</span>
+        </div>
+        <div class="stat-pill xp" title="Puntos de Experiencia (XP)">
+          <span class="stat-icon">⚡</span>
+          <span id="hud-xp">0 XP</span>
+        </div>
+        <div class="stat-pill hearts" title="Vidas disponibles">
+          <span class="stat-icon">❤️</span>
+          <span id="hud-hearts">5</span>
+        </div>
+        <button id="sound-toggle" class="icon-btn" title="Activar/Silenciar sonidos" onclick="app.toggleSound()">🔊</button>
+      </div>
+    </header>
+
+    <!-- Main Layout -->
+    <div class="main-layout">
+      <!-- Navigation Sidebar -->
+      <aside class="sidebar">
+        <nav class="nav-menu">
+          <button class="nav-item active" data-view="path" onclick="app.navigate('path')">
+            <span class="nav-icon">🗺️</span>
+            <span class="nav-label">Ruta Logística</span>
+          </button>
+          <button class="nav-item" data-view="rewards" onclick="app.navigate('rewards')">
+            <span class="nav-icon">🏆</span>
+            <span class="nav-label">Premios y Tienda</span>
+          </button>
+          <button class="nav-item" data-view="guide" onclick="app.navigate('guide')">
+            <span class="nav-icon">📘</span>
+            <span class="nav-label">Fórmulas y Guía</span>
+          </button>
+          <button class="nav-item" data-view="profile" onclick="app.navigate('profile')">
+            <span class="nav-icon">🎓</span>
+            <span class="nav-label">Mi Desempeño</span>
+          </button>
+        </nav>
+
+        <div class="rank-card">
+          <div class="rank-badge" id="sidebar-rank-icon">📋</div>
+          <div class="rank-info">
+            <span class="rank-label">Rango Actual</span>
+            <strong id="sidebar-rank-name">Practicante</strong>
+          </div>
+          <div class="rank-progress-wrap">
+            <div class="rank-progress-bar">
+              <div class="rank-progress-fill" id="sidebar-rank-fill" style="width: 0%"></div>
+            </div>
+            <span class="rank-next" id="sidebar-rank-next">Próximo: 150 XP</span>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Main Content Area -->
+      <main class="content-area">
+        <!-- VIEW: LEARNING PATH -->
+        <section id="view-path" class="view active">
+          <div class="welcome-banner">
+            <div>
+              <h1>Domina la Cadena de Suministro</h1>
+              <p>Toma decisiones estratégicas en <strong>Abastecimiento</strong>, <strong>Transporte</strong> y <strong>Distribución</strong>. Gana XP, LogiCoins e insignias optimizando costos y nivel de servicio (OTIF).</p>
+            </div>
+            <div class="kpi-mini-grid">
+              <div class="kpi-mini">
+                <span class="kpi-mini-label">Nivel de Servicio (OTIF)</span>
+                <strong id="global-otif">92%</strong>
+              </div>
+              <div class="kpi-mini">
+                <span class="kpi-mini-label">Eficiencia de Costos</span>
+                <strong id="global-cost-eff">88%</strong>
+              </div>
+            </div>
+          </div>
+
+          <div id="units-container" class="units-container">
+            <!-- Units & Duolingo-style path rendered by JS -->
+          </div>
+        </section>
+
+        <!-- VIEW: REWARDS & SHOP -->
+        <section id="view-rewards" class="view">
+          <div class="section-header">
+            <h2>🏆 Tienda de Premios e Insignias</h2>
+            <p>Canjea tus <strong>LogiCoins (🪙)</strong> por potenciadores estratégicos o desbloquea medallas por tu excelencia logística.</p>
+          </div>
+
+          <div class="shop-section">
+            <h3>⚡ Potenciadores Operativos</h3>
+            <div class="shop-grid" id="shop-grid">
+              <!-- Rendered by JS -->
+            </div>
+          </div>
+
+          <div class="badges-section">
+            <h3>🎖️ Vitrina de Insignias Universitarias</h3>
+            <div class="badges-grid" id="badges-grid">
+              <!-- Rendered by JS -->
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW: FORMULAS & STUDY GUIDE -->
+        <section id="view-guide" class="view">
+          <div class="section-header">
+            <h2>📘 Guía Rápida de Logística Universitaria</h2>
+            <p>Consulta las fórmulas y conceptos clave antes de enfrentar los retos de simulación.</p>
+          </div>
+          <div class="guide-grid" id="guide-grid">
+            <!-- Rendered by JS -->
+          </div>
+        </section>
+
+        <!-- VIEW: PROFILE & REPORT -->
+        <section id="view-profile" class="view">
+          <div class="section-header">
+            <h2>🎓 Reporte Académico de Desempeño</h2>
+            <p>Resumen de tus competencias en Abastecimiento, Transporte y Distribución.</p>
+          </div>
+
+          <div class="profile-hero">
+            <div class="profile-avatar" id="profile-rank-icon">📋</div>
+            <div class="profile-details">
+              <div class="student-name-row">
+                <input type="text" id="student-name-input" class="student-input" placeholder="Ingresa tu nombre completo..." maxlength="50" />
+                <button class="btn btn-secondary btn-sm" onclick="app.saveStudentName()">Guardar Nombre</button>
+              </div>
+              <p class="profile-rank-text">Rango: <strong id="profile-rank-name">Practicante</strong> • <span id="profile-xp">0</span> XP totales</p>
+            </div>
+            <button class="btn btn-primary" onclick="window.print()">🖨️ Imprimir Reporte</button>
+          </div>
+
+          <div class="competency-grid" id="competency-grid">
+            <!-- Rendered by JS -->
+          </div>
+
+          <div class="danger-zone">
+            <button class="btn btn-outline-danger" onclick="app.resetProgress()">🔄 Reiniciar Simulador</button>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <!-- LESSON / CHALLENGE OVERLAY -->
+    <div id="lesson-overlay" class="lesson-overlay hidden">
+      <div class="lesson-container">
+        <!-- Lesson Top Bar -->
+        <div class="lesson-header">
+          <button class="close-lesson-btn" onclick="app.exitLesson()" title="Salir del reto">✕</button>
+          <div class="lesson-progress-track">
+            <div class="lesson-progress-fill" id="lesson-progress-fill" style="width: 0%"></div>
+          </div>
+          <div class="lesson-hearts">
+            <span>❤️</span>
+            <span id="lesson-hearts-count">5</span>
+          </div>
+        </div>
+
+        <!-- Power-ups Bar inside Lesson -->
+        <div class="lesson-powerups" id="lesson-powerups">
+          <button class="powerup-chip" id="btn-use-hint" onclick="app.usePowerup('hint')">
+            💡 Pista (<span id="count-hint">0</span>)
+          </button>
+          <button class="powerup-chip" id="btn-use-shield" onclick="app.usePowerup('shield')">
+            🛡️ Escudo (<span id="count-shield">0</span>)
+          </button>
+          <div class="combo-pill" id="combo-pill">🔥 Combo x1</div>
+        </div>
+
+        <!-- Challenge Body -->
+        <div class="lesson-body" id="lesson-body">
+          <!-- Scenario Context Card -->
+          <div class="scenario-meta">
+            <span class="scenario-tag" id="challenge-tag">Abastecimiento</span>
+            <span class="scenario-type" id="challenge-type-label">Decisión Estratégica</span>
+          </div>
+
+          <div class="company-context" id="challenge-context">
+            <!-- Company & numbers -->
+          </div>
+
+          <h2 class="challenge-question" id="challenge-question"></h2>
+
+          <div id="hint-box" class="hint-box hidden"></div>
+
+          <!-- Interactive Area -->
+          <div id="challenge-interaction" class="challenge-interaction">
+            <!-- Rendered dynamically depending on type: choice, order, match -->
+          </div>
+        </div>
+
+        <!-- Lesson Footer / Feedback Drawer -->
+        <div class="lesson-footer" id="lesson-footer">
+          <div class="feedback-content hidden" id="feedback-content">
+            <div class="feedback-icon" id="feedback-icon">✅</div>
+            <div class="feedback-text">
+              <strong id="feedback-title">¡Excelente decisión logística!</strong>
+              <p id="feedback-explanation"></p>
+              <div class="feedback-kpis" id="feedback-kpis"></div>
+            </div>
+          </div>
+
+          <div class="lesson-actions">
+            <button id="btn-check-answer" class="btn btn-primary btn-lg" onclick="app.checkAnswer()" disabled>
+              Comprobar Decisión
+            </button>
+            <button id="btn-next-challenge" class="btn btn-primary btn-lg hidden" onclick="app.nextChallenge()">
+              Continuar →
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- LEVEL COMPLETE CELEBRATION MODAL -->
+    <div id="celebration-modal" class="modal-overlay hidden">
+      <div class="celebration-card">
+        <div class="celebration-emoji">🎉</div>
+        <h2 id="celebration-title">¡Nivel Completado!</h2>
+        <p id="celebration-subtitle">Has optimizado las operaciones con éxito.</p>
+
+        <div class="reward-boxes">
+          <div class="reward-box xp-box">
+            <span class="reward-label">XP Ganados</span>
+            <strong id="celebration-xp">+50 XP</strong>
+          </div>
+          <div class="reward-box coins-box">
+            <span class="reward-label">LogiCoins</span>
+            <strong id="celebration-coins">+25 🪙</strong>
+          </div>
+          <div class="reward-box acc-box">
+            <span class="reward-label">Precisión</span>
+            <strong id="celebration-acc">100%</strong>
+          </div>
+        </div>
+
+        <div id="new-badges-unlocked" class="new-badges-unlocked hidden"></div>
+
+        <button class="btn btn-primary btn-lg" onclick="app.closeCelebration()">Continuar en la Ruta</button>
+      </div>
+    </div>
+
+    <!-- TOAST NOTIFICATION -->
+    <div id="toast" class="toast hidden"></div>
+  </div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
